@@ -1,0 +1,20 @@
+# 11. Risks and technical debt
+
+The risks and debt found in the code and the README, highest priority first. Nothing here has been
+run or measured.
+
+| ID | Risk or debt | Evidence | Impact | Suggested mitigation |
+|----|--------------|----------|--------|----------------------|
+| R-01 | Pipes are added every 1.5 seconds but never removed from the list. The list, and the work done on each tick, grows during a long session. | `placePipes` adds to `pipes`. Only `keyPressed` clears the list, on restart. (`Project 1/FlappyBird.java`) | Slower play over a long session (inferred). | Remove pipes that have left the left edge of the window. |
+| R-02 | Physics runs once per timer tick, not per unit of time. Game speed depends on how accurately the system fires the timer. | `move` changes speed and position by fixed amounts. (`Project 1/FlappyBird.java`) | Game speed varies between machines and under load. | Scale movement by the time since the last tick. |
+| R-03 | The README describes features the code does not have: mouse click jump, pause and resume, and a win state. The README state diagram shows them. | No mouse listener. `isPaused` is declared but never read. No win check. (`Project 1/FlappyBird.java`, `README.md`) | Players and reviewers expect features that are missing. | Implement the features, or remove them from the README. |
+| R-04 | If the background music fails to load, pressing Space after game over throws a `NullPointerException`. The game restarts without music. The game over sound has the same problem if it fails to load. | `StartingSongClip` and `GameOverClip` stay null after a failed load, and `keyPressed` and `GameOverSoundEffect` use them. (`Project 1/FlappyBird.java`) | Silent restart, and an exception in the event thread. | Check for null before using a clip. |
+| R-05 | The sound files load from a path relative to the working directory. The game fails to find them when started from any other folder. Sprites load from the class path and do not have this limit. | The sound paths are file paths that begin with the folder name Song, relative to the working directory. (`Project 1/FlappyBird.java`) | No sound when started from another folder. | Load the sound files as resources from the class path, as the sprites are loaded. |
+| R-06 | The bird can leave the top of the window with no game over. The README says the game detects collision with screen boundaries. | `bird.y = Math.max(bird.y, 0)`, and only the bottom edge sets game over. (`Project 1/FlappyBird.java`) | The README and the code disagree. | Decide the intended rule, then document it or change the code. |
+| R-07 | Window size constants are repeated in two files. | `borderWidth` and `borderHeight` in `Project 1/App.java` and `Project 1/FlappyBird.java`. | A size change must be made in two places. | Put the constants in one place and use them in both. |
+| R-08 | No automated tests and no build file. Compile and run steps are typed by hand. No build manifest has ever been committed (git history). | No test files and no manifest in the repository. | Regressions are found only by playing. | Add a build file and a small test suite. |
+| R-09 | Misspelt field names (`widht`, `hight`) and an unused field (`isPaused`). | `Project 1/FlappyBird.java` | Harder to read and to search. | Rename the fields and remove or use `isPaused`. |
+| R-10 | Errors are printed with `printStackTrace` and not logged. | Constructor of `FlappyBird` (`Project 1/FlappyBird.java`). | Failures are visible only in the console. | Use a logger, or show a message to the player. |
+| R-11 | Unreviewed files were committed in October 2026: an auto-run VS Code task and a folder of font files. They were removed in commit `62b18c7` on 2026-11-01, but they remain in the git history before that commit (for example in `b22dc52`). | `git show --stat 62b18c7`, `git show --stat b22dc52` | A clone or an old checkout can bring the files back. | Review tool configuration files and new binary files before opening the project in an editor. Do not run tasks from an unknown checkout. |
+
+**Evidence:** `Project 1/FlappyBird.java`, `Project 1/App.java`, `README.md`, git history
